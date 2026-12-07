@@ -6,3 +6,6 @@ edition = "2021"
 log = "0.4"
 drivers = { path = "../drivers" }
 libm = "0.2"
+
+[dev-dependencies]
+drivers = { path = "../drivers", features = ["std"] }

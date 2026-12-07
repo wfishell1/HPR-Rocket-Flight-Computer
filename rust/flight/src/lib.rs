@@ -5,3 +5,6 @@ pub mod event_logic;
 pub mod orient;
 pub mod rotations;
 pub mod speed_trig;
+pub mod sd_log;
+pub mod telemetry;
+mod hop_table;
