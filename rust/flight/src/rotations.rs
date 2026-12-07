@@ -120,5 +120,7 @@ impl rotation_info{
     }
     //getting rid of the cheap get DCM2DRotn for now it is less accurfate but slightly cheaper.
     // CAN REIMPLEMENT IF WHEN WE GET HARDWARE THIS PROVES PROBLEMANTIC.
+
+    //skipping canards will need if we want to get a fast roll angle 
 }
 

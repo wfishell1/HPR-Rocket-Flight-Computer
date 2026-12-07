@@ -180,3 +180,333 @@ pub enum RadioEvent {
     BoosterTimeLimit = 31,
     BoosterPowerLoss = 32,
 }
+// ---------------------------------------------------------------------------
+// Settings.txt parsing (SD.ino readFlightSettingsSD :279-324, parseNextVariable :669-685)
+// ---------------------------------------------------------------------------
+//
+// Same conversions as the C++ (including its f32 truncation), with these fixes
+// (rust/SD_TRANSLATION.md):
+//   S1  a missing key is Err(MissingKey); the C++ loops forever looking for '='
+//   S2  values are matched by key name, not by line order; unknown and duplicate keys are errors
+//   S3  a rocket name longer than 20 characters is Err(NameTooLong); the C++ overflows rocketName[20]
+//   S4  whitespace around the value is trimmed; the C++ drops exactly one character after '='
+//   S5  maxAngleOffVertical keeps its fraction: round(v * 10); the C++ truncates before the * 10
+//   --  a value that isn't a number (or is out of range for its type) is Err(BadValue);
+//       the C++ atof() silently turns it into 0
+
+impl PyroRole {
+    /// Settings.txt / footer character for this role.
+    pub fn as_char(self) -> char {
+        match self {
+            PyroRole::Apogee => 'A',
+            PyroRole::Main => 'M',
+            PyroRole::BoosterSeparation => 'B',
+            PyroRole::SustainerIgnition => 'I',
+            PyroRole::Airstart1 => '1',
+            PyroRole::Airstart2 => '2',
+            PyroRole::None => 'N',
+        }
+    }
+}
+
+impl AirstartTrigger {
+    pub fn as_char(self) -> char {
+        match self {
+            AirstartTrigger::Ignition => 'I',
+            AirstartTrigger::Burnout => 'B',
+        }
+    }
+}
+
+/// `flightProfile` in Settings.txt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProfileCode {
+    Single,
+    TwoStage,
+    AirStart,
+    Booster,
+}
+
+impl ProfileCode {
+    pub fn as_char(self) -> char {
+        match self {
+            ProfileCode::Single => 'S',
+            ProfileCode::TwoStage => '2',
+            ProfileCode::AirStart => 'A',
+            ProfileCode::Booster => 'B',
+        }
+    }
+}
+
+/// `units` in Settings.txt. Values are stored in meters either way;
+/// `unit_convert` turns meters into the report unit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Units {
+    Standard,
+    Metric,
+}
+
+/// Up to 20 bytes of text, like `char rocketName[20]` but without the overflow.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct Name20 {
+    bytes: [u8; 20],
+    len: u8,
+}
+
+impl Name20 {
+    pub fn as_str(&self) -> &str {
+        // only ever built from a &str, so this is valid UTF-8
+        core::str::from_utf8(&self.bytes[..self.len as usize]).unwrap_or("")
+    }
+}
+
+impl core::fmt::Debug for Name20 {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(f, "{:?}", self.as_str())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ParseError {
+    /// a required key isn't in the file (C++: hangs on the pad, S1)
+    MissingKey(&'static str),
+    /// `key = value` with a key this parser doesn't know, given as the 1-based line number
+    UnknownKey(usize),
+    /// the same key appears twice
+    DuplicateKey(&'static str),
+    /// the value isn't valid for this key
+    BadValue(&'static str),
+    /// rocket name longer than 20 bytes (C++: overwrites memory, S3)
+    NameTooLong,
+}
+
+/// Everything in Settings.txt, converted the way readFlightSettingsSD converts it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SettingsFile {
+    pub rocket_name: Name20,
+    pub profile: ProfileCode,
+    pub units: Units,
+    /// 1.0 for metric, 3.2808 for standard (declarations.h:513)
+    pub unit_convert: f32,
+    /// 'P' or 'M'
+    pub report_style: char,
+    pub setup_time_ms: u32,
+    pub main_deploy_alt_m: f32,
+    pub apogee_delay_us: u32,
+    pub rcd_time_us: u32,
+    pub silent_mode: bool,
+    pub mag_switch_enable: bool,
+    pub inflight_recover: u8,
+    pub gps_log: bool,
+    pub fire_time_us: u32,
+    /// index 0 = pyro1 ... index 3 = pyro4 (same order as `Settings::pyro_roles`)
+    pub pyro_func: [PyroRole; N],
+    pub tx_enable: bool,
+    pub tx_pwr: u8,
+    pub tx_freq_mhz: f32,
+    pub fhss: bool,
+    pub booster_separation_delay_us: u32,
+    pub sustainer_fire_delay_us: u32,
+    pub airstart1_event: AirstartTrigger,
+    pub airstart1_delay_us: u32,
+    pub airstart2_event: AirstartTrigger,
+    pub airstart2_delay_us: u32,
+    /// minimum altitude for in-flight ignition, whole meters (settings.altThreshold)
+    pub alt_threshold_m: i32,
+    /// tenths of a degree
+    pub max_angle_tenths: i32,
+    pub stable_rotn: bool,
+    pub stable_vert: bool,
+    pub fly_back: bool,
+    pub serial_debug: u8,
+}
+
+/// Keys exactly as written in Main Code/Settings.txt, in file order.
+pub const SETTINGS_KEYS: [&str; 33] = [
+    "Rocket Name", "flightProfile", "units", "reportStyle", "startupTime", "mainDeployAlt",
+    "apogeeDelay", "maxRecordTime", "silentTestMode", "magSwitchEnable", "inflightRecovery",
+    "GPSlogFile", "pyroFiringTime", "pyro4function", "pyro3function", "pyro2function",
+    "pyro1function", "TXenable", "TXpwr", "TXfreq", "FHSS", "boosterSeparationDelay",
+    "sustainerIgnitionDelay", "1stAirstartEvent", "1stAirStartDelayTime", "2ndAirStartEvent",
+    "2ndAirStartDelayTime", "altitudeThreshold", "maxAngleOffVertical", "stableRotn",
+    "stableVert", "FlyBack", "serialDebug",
+];
+
+// parseNextVariable returns `float dataValue = atof(...)`: decimal -> double -> float
+fn num(key: &'static str, v: &str) -> Result<f32, ParseError> {
+    let d: f64 = v.parse().map_err(|_| ParseError::BadValue(key))?;
+    let f = d as f32;
+    if f.is_finite() { Ok(f) } else { Err(ParseError::BadValue(key)) }
+}
+
+// (unsigned long)(value * scaleUL): the multiply happens in f32, then truncates
+fn scaled_u32(key: &'static str, v: &str, scale: f32) -> Result<u32, ParseError> {
+    let x = num(key, v)? * scale;
+    if !(0.0..4_294_967_296.0).contains(&x) {
+        return Err(ParseError::BadValue(key));
+    }
+    Ok(x as u32)
+}
+
+// (boolean)value: any nonzero number is true
+fn flag(key: &'static str, v: &str) -> Result<bool, ParseError> {
+    Ok(num(key, v)? != 0.0)
+}
+
+// (byte)value
+fn byte(key: &'static str, v: &str) -> Result<u8, ParseError> {
+    let x = num(key, v)?;
+    if !(0.0..256.0).contains(&x) {
+        return Err(ParseError::BadValue(key));
+    }
+    Ok(x as u8)
+}
+
+fn one_char(key: &'static str, v: &str) -> Result<char, ParseError> {
+    let mut it = v.chars();
+    match (it.next(), it.next()) {
+        (Some(c), None) => Ok(c),
+        _ => Err(ParseError::BadValue(key)),
+    }
+}
+
+fn trigger(key: &'static str, v: &str) -> Result<AirstartTrigger, ParseError> {
+    match one_char(key, v)? {
+        'I' => Ok(AirstartTrigger::Ignition),
+        'B' => Ok(AirstartTrigger::Burnout),
+        _ => Err(ParseError::BadValue(key)),
+    }
+}
+
+fn pyro(key: &'static str, v: &str) -> Result<PyroRole, ParseError> {
+    PyroRole::try_from(one_char(key, v)?).map_err(|_| ParseError::BadValue(key))
+}
+
+impl SettingsFile {
+    /// Parse the text of Settings.txt.
+    pub fn parse(text: &str) -> Result<SettingsFile, ParseError> {
+        let mut vals: [Option<&str>; 33] = [None; 33];
+        for (lineno, line) in text.lines().enumerate() {
+            let Some((k, v)) = line.split_once('=') else { continue };
+            let k = k.trim();
+            // free text like the help section's "TXpwr: ...; 13=20mW" isn't a setting
+            if k.is_empty() || !k.chars().all(|c| c.is_ascii_alphanumeric() || c == ' ' || c == '_') {
+                continue;
+            }
+            let i = SETTINGS_KEYS.iter().position(|&key| key == k).ok_or(ParseError::UnknownKey(lineno + 1))?;
+            if vals[i].is_some() {
+                return Err(ParseError::DuplicateKey(SETTINGS_KEYS[i]));
+            }
+            vals[i] = Some(v.trim());
+        }
+        // report the first missing key in file order
+        if let Some(i) = vals.iter().position(|v| v.is_none()) {
+            return Err(ParseError::MissingKey(SETTINGS_KEYS[i]));
+        }
+        let get = |key: &'static str| -> Result<&str, ParseError> {
+            let i = SETTINGS_KEYS.iter().position(|&k| k == key).unwrap();
+            vals[i].ok_or(ParseError::MissingKey(key))
+        };
+
+        let name = get("Rocket Name")?;
+        if name.len() > 20 {
+            return Err(ParseError::NameTooLong);
+        }
+        let mut rocket_name = Name20 { bytes: [0; 20], len: name.len() as u8 };
+        rocket_name.bytes[..name.len()].copy_from_slice(name.as_bytes());
+
+        let profile = match one_char("flightProfile", get("flightProfile")?)? {
+            'S' => ProfileCode::Single,
+            '2' => ProfileCode::TwoStage,
+            'A' => ProfileCode::AirStart,
+            'B' => ProfileCode::Booster,
+            _ => return Err(ParseError::BadValue("flightProfile")),
+        };
+        // C++: anything but 'M' means standard units
+        let (units, unit_convert) = match one_char("units", get("units")?)? {
+            'M' => (Units::Metric, 1.0f32),
+            'S' => (Units::Standard, 3.2808f32),
+            _ => return Err(ParseError::BadValue("units")),
+        };
+        let report_style = match one_char("reportStyle", get("reportStyle")?)? {
+            c @ ('P' | 'M') => c,
+            _ => return Err(ParseError::BadValue("reportStyle")),
+        };
+
+        let alt_threshold = num("altitudeThreshold", get("altitudeThreshold")?)? / unit_convert;
+        let max_angle = num("maxAngleOffVertical", get("maxAngleOffVertical")?)?;
+        if !(0.0..=180.0).contains(&max_angle) {
+            return Err(ParseError::BadValue("maxAngleOffVertical"));
+        }
+        if !(-1e8..1e8).contains(&alt_threshold) {
+            return Err(ParseError::BadValue("altitudeThreshold"));
+        }
+
+        Ok(SettingsFile {
+            rocket_name,
+            profile,
+            units,
+            unit_convert,
+            report_style,
+            setup_time_ms: scaled_u32("startupTime", get("startupTime")?, 1000.0)?,
+            main_deploy_alt_m: num("mainDeployAlt", get("mainDeployAlt")?)? / unit_convert,
+            apogee_delay_us: scaled_u32("apogeeDelay", get("apogeeDelay")?, 1_000_000.0)?,
+            rcd_time_us: scaled_u32("maxRecordTime", get("maxRecordTime")?, 1_000_000.0)?,
+            silent_mode: flag("silentTestMode", get("silentTestMode")?)?,
+            mag_switch_enable: flag("magSwitchEnable", get("magSwitchEnable")?)?,
+            inflight_recover: byte("inflightRecovery", get("inflightRecovery")?)?,
+            gps_log: flag("GPSlogFile", get("GPSlogFile")?)?,
+            fire_time_us: scaled_u32("pyroFiringTime", get("pyroFiringTime")?, 1_000_000.0)?,
+            pyro_func: [
+                pyro("pyro1function", get("pyro1function")?)?,
+                pyro("pyro2function", get("pyro2function")?)?,
+                pyro("pyro3function", get("pyro3function")?)?,
+                pyro("pyro4function", get("pyro4function")?)?,
+            ],
+            tx_enable: flag("TXenable", get("TXenable")?)?,
+            tx_pwr: byte("TXpwr", get("TXpwr")?)?,
+            tx_freq_mhz: num("TXfreq", get("TXfreq")?)?,
+            fhss: flag("FHSS", get("FHSS")?)?,
+            booster_separation_delay_us: scaled_u32("boosterSeparationDelay", get("boosterSeparationDelay")?, 1_000_000.0)?,
+            sustainer_fire_delay_us: scaled_u32("sustainerIgnitionDelay", get("sustainerIgnitionDelay")?, 1_000_000.0)?,
+            airstart1_event: trigger("1stAirstartEvent", get("1stAirstartEvent")?)?,
+            airstart1_delay_us: scaled_u32("1stAirStartDelayTime", get("1stAirStartDelayTime")?, 1_000_000.0)?,
+            airstart2_event: trigger("2ndAirStartEvent", get("2ndAirStartEvent")?)?,
+            airstart2_delay_us: scaled_u32("2ndAirStartDelayTime", get("2ndAirStartDelayTime")?, 1_000_000.0)?,
+            alt_threshold_m: alt_threshold as i32,
+            max_angle_tenths: libm::roundf(max_angle * 10.0) as i32,
+            stable_rotn: flag("stableRotn", get("stableRotn")?)?,
+            stable_vert: flag("stableVert", get("stableVert")?)?,
+            fly_back: flag("FlyBack", get("FlyBack")?)?,
+            serial_debug: byte("serialDebug", get("serialDebug")?)?,
+        })
+    }
+
+    /// The flight settings the event logic uses, with everything not in
+    /// Settings.txt left at `Settings::default()`.
+    pub fn flight_settings(&self) -> Settings {
+        let flight_profile = match self.profile {
+            ProfileCode::Single => FlightProfile::Single,
+            ProfileCode::Booster => FlightProfile::Booster,
+            ProfileCode::TwoStage => FlightProfile::TwoStage {
+                booster_separation_delay_us: self.booster_separation_delay_us,
+                sustainer_fire_delay_us: self.sustainer_fire_delay_us,
+            },
+            ProfileCode::AirStart => FlightProfile::AirStart {
+                booster_separation_delay_us: self.booster_separation_delay_us,
+                airstart1: AirstartConfig { trigger: self.airstart1_event, delay_us: self.airstart1_delay_us },
+                airstart2: AirstartConfig { trigger: self.airstart2_event, delay_us: self.airstart2_delay_us },
+            },
+        };
+        Settings {
+            rcd_time_us: self.rcd_time_us,
+            max_angle_tenths: self.max_angle_tenths as i64,
+            main_deploy_alt_m: self.main_deploy_alt_m,
+            apogee_delay_us: self.apogee_delay_us,
+            fire_time_us: self.fire_time_us,
+            flight_profile,
+            pyro_roles: self.pyro_func,
+            ..Settings::default()
+        }
+    }
+}
