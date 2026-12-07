@@ -1,0 +1,20 @@
+# Rust build output
+target/
+
+# Python
+__pycache__/
+*.pyc
+
+# Compiled C++ harness / oracle binaries (rebuild with `make` in OpenRocket/harness)
+OpenRocket/harness/harness
+OpenRocket/harness/sd_oracle
+OpenRocket/harness/telem_oracle
+
+# Generated AST comparison output (regenerate with rust/ast_compare/*.py)
+rust/ast_compare/out/
+
+# Local stale snapshot of strangelove (the real one lives in its own repo)
+strangelove-master/
+
+# macOS
+.DS_Store
