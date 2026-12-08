@@ -5,7 +5,7 @@ use drivers::lis3mdl::Lis3mdlDriver;
 use drivers::lsm6dsox::Lsm6dsoxDriver;
 use drivers::ms5611::Ms5611Driver;
 use drivers::types::Raw3;
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 pub(crate) enum Driver<'a, I, P, H, M> {
     Imu(&'a RefCell<Lsm6dsoxDriver<I>>),
@@ -41,6 +41,7 @@ pub trait Sensor {
     }
 }
 
+#[allow(non_camel_case_types)]
 pub struct AG_Sensor<'a, I, P, H, M> {
     driver: Driver<'a, I, P, H, M>,
     pub sample: Option<SensorSample>,

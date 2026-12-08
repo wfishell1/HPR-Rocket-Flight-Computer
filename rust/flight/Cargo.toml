@@ -2,10 +2,13 @@
 name = "flight"
 version = "0.1.0"
 edition = "2021"
+
 [dependencies]
 log = "0.4"
 drivers = { path = "../drivers" }
 libm = "0.2"
+embedded-hal = "1.0"
 
 [dev-dependencies]
 drivers = { path = "../drivers", features = ["std"] }
+embedded-hal-mock = { version = "0.11", default-features = false, features = ["eh1"] }

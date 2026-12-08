@@ -69,6 +69,9 @@ pub struct Settings {
     pub pyro_roles: [PyroRole; N],
     // NEW (missing logic 4): settings.testMode, was hardcoded in Flight::new
     pub test_mode: bool,
+    /// minimum fusion altitude (whole meters) before in-flight ignition is allowed (`settings.altThreshold`,
+    /// sets `altOK`). Default 400 ft, the harness default.
+    pub alt_threshold_m: i32,
 }
 
 impl Default for Settings {
@@ -93,6 +96,7 @@ impl Default for Settings {
             flight_profile: FlightProfile::Single,
             pyro_roles: [PyroRole::None, PyroRole::None, PyroRole::Apogee, PyroRole::Main],
             test_mode: false, // NEW (missing logic 4): harness.cpp:243 runs with testMode = false
+            alt_threshold_m: (400.0f64 / 3.2808) as i32,
         }
     }
 }
@@ -504,6 +508,7 @@ impl SettingsFile {
             main_deploy_alt_m: self.main_deploy_alt_m,
             apogee_delay_us: self.apogee_delay_us,
             fire_time_us: self.fire_time_us,
+            alt_threshold_m: self.alt_threshold_m,
             flight_profile,
             pyro_roles: self.pyro_func,
             ..Settings::default()

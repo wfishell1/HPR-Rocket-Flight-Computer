@@ -65,7 +65,7 @@ pub fn magcalibrate<I: DeviceBus, P: DeviceBus, H: DeviceBus, M: DeviceBus>(
 
     while count < 300 {
         delay.delay_ms(100);
-        run_polling(std::slice::from_mut(magnetometer), &mut clock);
+        run_polling(core::slice::from_mut(magnetometer), &mut clock);
 
         let Some(SensorSample::Vector(raw)) = magnetometer.sample.take() else {
             continue;
@@ -136,7 +136,7 @@ pub fn set_orientation<I: DeviceBus, P: DeviceBus, H: DeviceBus, M: DeviceBus>(
             exchange_axes(sensors, 0, 2);
         }
         _ => {
-            println!("Error in determining flight computer orientation");
+            log::warn!("Error in determining flight computer orientation");
         }
     }
 }
