@@ -1,16 +1,12 @@
-use crate::settings::Settings;
+use crate::settings::{AirstartTrigger, FlightProfile, PyroRole, Settings, N, SensorInputs,RadioEvent};
 use crate::speed_trig::{speed_arc_sin,speed_atan2, speed_arc_tan, speed_tan};
+use log::{debug};
 //THIS MIGHT NEED TO BE MOVED SOMEWHERE ELSE
 const ROTATION_FAULT_TENTHS: i64 = 450;
-const ROTATION_INTERVAL_US: u32 = 10_000;
 
 ////////
 
 pub struct rotation_info{
-    dx: i64,
-    dy: i64,
-    dz: i64,
-    last_rotation_us: u32,
     quat: [f64; 5],
     prev_roll_z: i64,
     quat_roll_z: i64,
@@ -22,10 +18,6 @@ pub struct rotation_info{
 impl rotation_info{
     pub fn new(settings: Settings)->Self{
         rotation_info{
-            dx: 0,
-            dy: 0,
-            dz: 0,
-            last_rotation_us: 0,
             quat: [0.0,1.0,0.0,0.0,0.0],
             prev_roll_z: 0,
             quat_roll_z: 0,
@@ -35,23 +27,7 @@ impl rotation_info{
             max_angle_tenths: settings.max_angle_tenths,
         }
     }
-    pub fn accumulate(&mut self, gyro: [i32; 3], dt_us: u32) {
-        self.dx += i64::from(gyro[0]) * i64::from(dt_us);
-        self.dy += i64::from(gyro[1]) * i64::from(dt_us);
-        self.dz += i64::from(gyro[2]) * i64::from(dt_us);
-    }
-
-    pub fn update(&mut self, flight_time_us: u32, gyro_gain: f64) {
-        if flight_time_us.wrapping_sub(self.last_rotation_us) > ROTATION_INTERVAL_US {
-            self.getQuatRotn(self.dx as f64, self.dy as f64, self.dz as f64, gyro_gain);
-            self.dx = 0;
-            self.dy = 0;
-            self.dz = 0;
-            self.last_rotation_us = flight_time_us;
-        }
-    }
-
-    pub fn getQuatRotn(&mut self, mut dx: f64, mut dy: f64, mut dz: f64, gyro_gain: f64){
+    pub fn getQuatRotn(mut self, mut dx: f64, mut dy: f64, mut dz: f64, gyro_gain: f64){
         let q = &mut self.quat;
         let mut quat_diff=[0.0f64; 5];
         let mut rotn1=[0.0f64; 4];
@@ -144,4 +120,7 @@ impl rotation_info{
     }
     //getting rid of the cheap get DCM2DRotn for now it is less accurfate but slightly cheaper.
     // CAN REIMPLEMENT IF WHEN WE GET HARDWARE THIS PROVES PROBLEMANTIC.
+
+    //skipping canards will need if we want to get a fast roll angle 
 }
+
