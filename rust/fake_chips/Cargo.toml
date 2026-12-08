@@ -1,0 +1,13 @@
+[package]
+name = "fake_chips"
+version = "0.1.0"
+edition = "2021"
+description = "Software stand-ins for the flight computer's chips, for testing the real drivers with no hardware"
+
+[dependencies]
+embedded-hal = "1.0"
+embedded-io = "0.6"
+# the in-memory SD card lives with the Storage trait it implements
+drivers = { path = "../drivers", features = ["std"] }
+
+[dev-dependencies]
