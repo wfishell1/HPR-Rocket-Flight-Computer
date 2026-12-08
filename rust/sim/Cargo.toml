@@ -1,0 +1,9 @@
+[package]
+name = "sim"
+version = "0.1.0"
+edition = "2021"
+description = "Host simulator: replays OpenRocket sensor CSVs through the flight computer loop"
+
+[dependencies]
+flight = { path = "../flight" }
+drivers = { path = "../drivers", features = ["std"] }

@@ -491,6 +491,71 @@ impl Flight{
     }
 }
 
+/// Read-only views of the flight state for the rest of the loop (barometer, fusion,
+/// SD log), matching the C++ `events.*` flags they stand in for.
+impl Flight{
+    /// `events.apogee`
+    pub fn apogee(&self) -> bool{ self.apogee_time.is_some() }
+    /// `events.apogeeFire`
+    pub fn apogee_fired(&self) -> bool{ self.apogee_fire_time.is_some() }
+    /// `events.mainDeploy`
+    pub fn main_deployed(&self) -> bool{ self.main_deploy_time.is_some() }
+    /// on the pad, or the flight is over (`preLiftoff || touchdown || timeOut`)
+    pub fn on_ground(&self) -> bool{
+        matches!(self.flight_phase, Phase::Pad | Phase::Landed | Phase::TimedOut)
+    }
+    /// `events.*` for the SD log row
+    pub fn event_flags(&self) -> crate::sd_log::EventFlags{
+        let phase = self.flight_phase;
+        let in_flight = !self.on_ground();
+        let mut f = crate::sd_log::EventFlags{
+            liftoff: in_flight,
+            booster_burnout: self.burnout_time != 0 && phase != Phase::Pad,
+            booster_burnout_check: phase == Phase::BurnoutCheck,
+            apogee: self.apogee(),
+            apogee_fire: self.apogee_fired(),
+            main_deploy: self.main_deployed(),
+            touchdown: phase == Phase::Landed,
+            timeout: phase == Phase::TimedOut,
+            ..Default::default()
+        };
+        match self.stages{
+            StageState::TwoStage{booster_separation_time, sustainer} => {
+                f.booster_separation = booster_separation_time.is_some();
+                f.sustainer_fire_check = sustainer.fire_check_time.is_some();
+                f.sustainer_fire = sustainer.fire_time.is_some();
+                f.sustainer_ignition = sustainer.ignition_time.is_some();
+                f.sustainer_burnout = sustainer.burnout_time.is_some();
+            }
+            StageState::AirStart{airstart1, airstart2} => {
+                f.airstart1_check = airstart1.fire_check_time.is_some();
+                f.airstart1_fire = airstart1.fire_time.is_some();
+                f.airstart1_ignition = airstart1.ignition_time.is_some();
+                f.airstart1_burnout = airstart1.burnout_time.is_some();
+                f.airstart2_check = airstart2.fire_check_time.is_some();
+                f.airstart2_fire = airstart2.fire_time.is_some();
+                f.airstart2_ignition = airstart2.ignition_time.is_some();
+                f.airstart2_burnout = airstart2.burnout_time.is_some();
+            }
+            _ => {}
+        }
+        f
+    }
+}
+
+/// `postFlightCode` for a radio event, as Event_Logic.ino sets it next to each in-flight
+/// ignition decision: 1 fired, 2 altitude lockout, 3 rotation lockout, 4 both.
+/// (The C++ airstart-1 rotation branch stores the radio code 18 by mistake; this returns 3.)
+pub fn post_flight_code(event: RadioEvent) -> Option<u8>{
+    match event{
+        RadioEvent::FireSustainer | RadioEvent::FireAirstart1 | RadioEvent::FireAirstart2 => Some(1),
+        RadioEvent::NoFireAltLimit => Some(2),
+        RadioEvent::NoFireRotnLimit => Some(3),
+        RadioEvent::NoFireRotnAltLimit => Some(4),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests{
     use super::*;
@@ -593,12 +658,109 @@ mod tests{
 
     #[test]
     fn liftoff_detected_above_g_trigger(){
-
+        let settings = Settings::default();
+        let mut flight = Flight::new(settings);
+        let at = |accel_z: i16| SensorInputs{accel_z, rotn_ok: true, ..SensorInputs::default()};
+        // exactly at the trigger is not liftoff (strictly greater, like the C++)
+        let out = flight.check_events(&at(settings.g_trigger_counts));
+        assert_eq!(out.event, None);
+        assert_eq!(flight.flight_phase, Phase::Pad);
+        let out = flight.check_events(&at(settings.g_trigger_counts + 1));
+        assert_eq!(out.event, Some(RadioEvent::Liftoff));
+        assert_eq!(flight.flight_phase, Phase::Boost);
+        assert!(flight.false_liftoff_check);
     }
 
     #[test]
     fn check_flight_profile_and_stage_state_eq(){
-
+        let profiles = [
+            FlightProfile::Single,
+            FlightProfile::Booster,
+            FlightProfile::TwoStage{booster_separation_delay_us: 1, sustainer_fire_delay_us: 1},
+            FlightProfile::AirStart{
+                booster_separation_delay_us: 1,
+                airstart1: crate::settings::AirstartConfig{trigger: AirstartTrigger::Burnout, delay_us: 1},
+                airstart2: crate::settings::AirstartConfig{trigger: AirstartTrigger::Ignition, delay_us: 1},
+            },
+        ];
+        for profile in profiles{
+            let flight = Flight::new(Settings{flight_profile: profile, ..Settings::default()});
+            let matches = match (profile, flight.stages){
+                (FlightProfile::Single, StageState::Single) => true,
+                (FlightProfile::Booster, StageState::Booster) => true,
+                (FlightProfile::TwoStage{..}, StageState::TwoStage{booster_separation_time: None, ..}) => true,
+                (FlightProfile::AirStart{..}, StageState::AirStart{..}) => true,
+                _ => false,
+            };
+            assert!(matches, "{:?} built {:?}", profile, flight.stages);
+        }
     }
-    // need to come up with more tests am tired atm will write later.
+
+    /// Run a minimal two-stage flight up to the sustainer decision with the given
+    /// altOK / rotnOK, return the decision event and whether the sustainer pyro fired.
+    fn sustainer_decision(alt_ok: bool, rotn_ok: bool) -> (Option<RadioEvent>, bool){
+        let settings = Settings{
+            flight_profile: FlightProfile::TwoStage{booster_separation_delay_us: 500_000, sustainer_fire_delay_us: 500_000},
+            pyro_roles: [PyroRole::BoosterSeparation, PyroRole::SustainerIgnition, PyroRole::Apogee, PyroRole::Main],
+            ..Settings::default()
+        };
+        let g = settings.counts_per_g;
+        let mut flight = Flight::new(settings);
+        let mut decision = None;
+        let mut fired = false;
+        for ms in 0..4_000u32{
+            let t = ms * 1000;
+            // 1 s of 3 g boost, then coasting at ~-1 g (raw counts <= 0)
+            let boosting = ms < 1000;
+            let input = SensorInputs{
+                flight_time_us: t,
+                accel_z: if boosting { 3 * g } else { -10 },
+                accel_now: if boosting { 2.0 * 9.8 } else { -9.8 },
+                accel_vel: 200.0,
+                accel_alt: 300.0,
+                fusion_vel: 200.0,
+                baro_alt: 300.0,
+                baro_vel: 200.0,
+                alt_ok,
+                rotn_ok,
+                ..SensorInputs::default()
+            };
+            let out = flight.check_events(&input);
+            if matches!(out.event, Some(RadioEvent::FireSustainer | RadioEvent::NoFireAltLimit
+                | RadioEvent::NoFireRotnLimit | RadioEvent::NoFireRotnAltLimit)){
+                decision = out.event;
+            }
+            fired |= out.pyros[1];
+        }
+        (decision, fired)
+    }
+
+    #[test]
+    fn sustainer_fires_when_upright_and_high(){
+        assert_eq!(sustainer_decision(true, true), (Some(RadioEvent::FireSustainer), true));
+    }
+
+    #[test]
+    fn rotation_lockout_blocks_sustainer(){
+        assert_eq!(sustainer_decision(true, false), (Some(RadioEvent::NoFireRotnLimit), false));
+    }
+
+    #[test]
+    fn altitude_lockout_blocks_sustainer(){
+        assert_eq!(sustainer_decision(false, true), (Some(RadioEvent::NoFireAltLimit), false));
+    }
+
+    #[test]
+    fn both_lockouts_block_sustainer(){
+        assert_eq!(sustainer_decision(false, false), (Some(RadioEvent::NoFireRotnAltLimit), false));
+    }
+
+    #[test]
+    fn post_flight_codes(){
+        assert_eq!(post_flight_code(RadioEvent::FireSustainer), Some(1));
+        assert_eq!(post_flight_code(RadioEvent::NoFireAltLimit), Some(2));
+        assert_eq!(post_flight_code(RadioEvent::NoFireRotnLimit), Some(3));
+        assert_eq!(post_flight_code(RadioEvent::NoFireRotnAltLimit), Some(4));
+        assert_eq!(post_flight_code(RadioEvent::Apogee), None);
+    }
 }
