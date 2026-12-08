@@ -11,6 +11,8 @@ use flight::settings::{FlightProfile, PyroRole, Settings};
 use std::fmt::Write as _;
 use std::path::Path;
 
+pub mod driver_replay;
+
 /// One row of the sensors CSV (only the columns the replay uses).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Sample {
@@ -18,7 +20,13 @@ pub struct Sample {
     pub accel_mps2: f64,
     pub gyro_dps: [f64; 3],
     pub pressure_mbar: f64,
+    /// air temperature at the barometer (deg C); 15 if the CSV has no `baro_temp_c` column
+    pub temp_c: f64,
     pub off_vert_deg: f64,
+    /// GPS position from the converter (m from the pad, m above sea level); 0 if absent
+    pub gps_east_m: f64,
+    pub gps_north_m: f64,
+    pub gps_alt_asl_m: f64,
 }
 
 /// Same options as the C++ harness command line.
@@ -113,6 +121,8 @@ pub fn parse_sensors(text: &str) -> Result<Vec<Sample>, String> {
     let col = |name: &str| header.iter().position(|h| *h == name).ok_or(format!("missing column {}", name));
     let (t, a, p, o) = (col("time_us")?, col("accel_z_mps2")?, col("baro_pressure_mbar")?, col("off_vert_deg")?);
     let (gr, gp, gy) = (col("gyro_roll_dps")?, col("gyro_pitch_dps")?, col("gyro_yaw_dps")?);
+    let temp = col("baro_temp_c").ok();
+    let (ge, gn, ga) = (col("gps_east_m").ok(), col("gps_north_m").ok(), col("gps_alt_asl_m").ok());
     let mut out = Vec::new();
     for line in lines {
         let f: Vec<&str> = line.split(',').collect();
@@ -123,7 +133,14 @@ pub fn parse_sensors(text: &str) -> Result<Vec<Sample>, String> {
             // rotation axes: x = pitch, y = yaw, z = roll (Rotation.ino)
             gyro_dps: [num(gp)?, num(gy)?, num(gr)?],
             pressure_mbar: num(p)?,
+            temp_c: match temp {
+                Some(i) => num(i)?,
+                None => 15.0,
+            },
             off_vert_deg: num(o)?,
+            gps_east_m: ge.map(num).transpose()?.unwrap_or(0.0),
+            gps_north_m: gn.map(num).transpose()?.unwrap_or(0.0),
+            gps_alt_asl_m: ga.map(num).transpose()?.unwrap_or(0.0),
         });
     }
     Ok(out)
@@ -172,8 +189,6 @@ pub fn loop_config_for(o: &Options) -> LoopConfig {
 pub fn replay(samples: &[Sample], o: &Options) -> Replay {
     let settings = settings_for(o);
     let config = loop_config_for(o);
-    // micros() has been counting through setup() (startupTime = 10 s)
-    const BOOT_US: u32 = 10_000_000;
     let baro_interval = (1e6 / o.baro_hz) as u32;
     let mut next_baro = 0u32;
     // every pyro with a job is wired, so the profile isn't downgraded
@@ -183,9 +198,7 @@ pub fn replay(samples: &[Sample], o: &Options) -> Replay {
     fc.preflight_check(continuity);
     let g = fc.settings.counts_per_g as f64;
 
-    let mut out = Replay::default();
-    let mut pins = [false; 4];
-    let mut current_event = flight::settings::RadioEvent::Preflight as u8;
+    let mut rec = Recorder::new();
     for s in samples {
         let now = s.time_us.wrapping_add(BOOT_US);
         let counts = (s.accel_mps2 / 9.80665 * g).round().clamp(-32768.0, 32767.0) as i16;
@@ -202,14 +215,50 @@ pub fn replay(samples: &[Sample], o: &Options) -> Replay {
             gyro: Some(gyro),
             baro,
             continuity,
-            off_vert_override: if o.use_gyro {
-                None
-            } else {
-                Some(((s.off_vert_deg + o.extra_tilt_deg) * 10.0).round() as i64)
-            },
+            off_vert_override: off_vert_override(s, o),
             ..Default::default()
         };
         let report: TickReport = fc.tick(&frame);
+        if rec.record(&fc, &report, s, counts, report.pyros) {
+            break;
+        }
+    }
+    rec.finish(&fc)
+}
+
+/// micros() has been counting through setup() (startupTime = 10 s)
+pub const BOOT_US: u32 = 10_000_000;
+
+/// OpenRocket's tilt (plus any extra lean), unless the gyro integration is being tested.
+pub fn off_vert_override(s: &Sample, o: &Options) -> Option<i64> {
+    if o.use_gyro {
+        None
+    } else {
+        Some(((s.off_vert_deg + o.extra_tilt_deg) * 10.0).round() as i64)
+    }
+}
+
+/// Collects the trace, radio events and pyro pin edges of a replay.
+pub struct Recorder {
+    out: Replay,
+    pins: [bool; 4],
+    current_event: u8,
+}
+
+impl Default for Recorder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Recorder {
+    pub fn new() -> Self {
+        Recorder { out: Replay::default(), pins: [false; 4], current_event: flight::settings::RadioEvent::Preflight as u8 }
+    }
+
+    /// Record one loop pass. `pins` is the pyro pin state after the pass. Returns true once
+    /// the flight has ended.
+    pub fn record(&mut self, fc: &FlightComputer, report: &TickReport, s: &Sample, accel_z_counts: i16, pins: [bool; 4]) -> bool {
         let time_s = s.time_us as f64 * 1e-6;
         let flight_time_s = if fc.clock.liftoff_us.is_some() || report.flight_end.is_some() {
             fc.clock.flight_time_us as f64 * 1e-6
@@ -217,20 +266,20 @@ pub fn replay(samples: &[Sample], o: &Options) -> Replay {
             0.0
         };
         // like the harness: log whenever radio.event changes
-        if report.radio_event != current_event {
-            current_event = report.radio_event;
-            out.events.push(EventRecord { time_s, flight_time_s, code: current_event });
+        if report.radio_event != self.current_event {
+            self.current_event = report.radio_event;
+            self.out.events.push(EventRecord { time_s, flight_time_s, code: self.current_event });
         }
         for i in 0..4 {
-            if report.pyros[i] != pins[i] {
-                pins[i] = report.pyros[i];
-                out.pyro_edges.push((time_s, i, pins[i]));
+            if pins[i] != self.pins[i] {
+                self.pins[i] = pins[i];
+                self.out.pyro_edges.push((time_s, i, pins[i]));
             }
         }
-        out.trace.push(TraceRow {
+        self.out.trace.push(TraceRow {
             time_s,
             flight_time_s,
-            accel_z_counts: counts,
+            accel_z_counts,
             accel_now: fc.accel.accel_now,
             accel_vel: fc.accel.accel_vel,
             accel_alt: fc.accel.accel_alt,
@@ -245,15 +294,16 @@ pub fn replay(samples: &[Sample], o: &Options) -> Replay {
             rotn_ok: fc.rotation.rotn_ok,
             radio_event: report.radio_event,
         });
-        if report.flight_end.is_some() {
-            break;
-        }
+        report.flight_end.is_some()
     }
-    out.max_baro_alt_m = fc.baro.max_alt;
-    out.max_velocity_mps = fc.accel.max_velocity;
-    out.post_flight_code = fc.post_flight_code;
-    out.rotation_fault = fc.rotation.rotation_fault;
-    out
+
+    pub fn finish(mut self, fc: &FlightComputer) -> Replay {
+        self.out.max_baro_alt_m = fc.baro.max_alt;
+        self.out.max_velocity_mps = fc.accel.max_velocity;
+        self.out.post_flight_code = fc.post_flight_code;
+        self.out.rotation_fault = fc.rotation.rotation_fault;
+        self.out
+    }
 }
 
 pub fn trace_csv(rows: &[TraceRow]) -> String {

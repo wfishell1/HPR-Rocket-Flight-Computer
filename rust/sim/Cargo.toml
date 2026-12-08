@@ -7,3 +7,5 @@ description = "Host simulator: replays OpenRocket sensor CSVs through the flight
 [dependencies]
 flight = { path = "../flight" }
 drivers = { path = "../drivers", features = ["std"] }
+embedded-hal = "1.0"
+fake_chips = { path = "../fake_chips" }

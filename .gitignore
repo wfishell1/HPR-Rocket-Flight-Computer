@@ -18,3 +18,13 @@ strangelove-master/
 
 # macOS
 .DS_Store
+
+# Original-firmware harness on the fake chips: build and run outputs
+# (rebuild with `make` / `python3 compare_series.py` in rust/fake_chips/ino_board)
+rust/fake_chips/ino_board/build/
+rust/fake_chips/ino_board/out/
+rust/fake_chips/ino_board/ino_board
+rust/fake_chips/ino_board/ino_board.dSYM/
+
+# Strangelove clone (its own repo)
+strangelove/

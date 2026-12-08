@@ -1,0 +1,634 @@
+<?xml version='1.0' encoding='utf-8'?>
+<openrocket version="1.10" creator="OpenRocket 24.12">
+  <rocket>
+    <name>Single stage high power rocket</name>
+    <id>07a4895e-aefd-492e-8872-085bf40b1638</id>
+    <axialoffset method="absolute">0.0</axialoffset>
+    <position type="absolute">0.0</position>
+    <comment>A two stage rocket with 38mm motor mounts.  The intent is the interstage would contain a flight computer capable of a single ejection, and ignition of the second stage motor.  A second flight computer in the sustainer handles a dual deploy recovery for the sustainer.</comment>
+    <designer>Joe Pfeiffer</designer>
+    <designtype>original</designtype>
+    <motorconfiguration configid="cf7a0b8c-19e9-4112-912f-505bc8e01067" default="true">
+      <name>[H148R-0; H148R-0]</name>
+      <stage number="0" active="true"/>
+    </motorconfiguration>
+    <motorconfiguration configid="fadeeef3-4aa4-49e9-9581-71e14fa91c14">
+      <name>[I59WN-P; I357T-14]</name>
+      <stage number="0" active="true"/>
+    </motorconfiguration>
+    <referencetype>maximum</referencetype>
+
+    <subcomponents>
+      <stage>
+        <name>Sustainer</name>
+        <id>2d904dcd-83d3-4d14-b2df-a21cf2f7a4ba</id>
+
+        <subcomponents>
+          <nosecone>
+            <name>Nose Cone</name>
+            <id>07ed6b65-d365-4d7a-b7b3-ed41bdb805cd</id>
+            <appearance>
+              <paint red="0" green="0" blue="0" alpha="255"/>
+              <shine>0.3</shine>
+            </appearance>
+            <finish>normal</finish>
+            <material type="bulk" density="946.0" group="Custom">Polypropylene, bulk</material>
+            <length>0.32384999999999997</length>
+            <thickness>0.001524</thickness>
+            <shape>ogive</shape>
+            <shapeparameter>1.0</shapeparameter>
+            <aftradius>0.0508</aftradius>
+            <aftshoulderradius>0.04927599999999999</aftshoulderradius>
+            <aftshoulderlength>0.0508</aftshoulderlength>
+            <aftshoulderthickness>0.0</aftshoulderthickness>
+            <aftshouldercapped>false</aftshouldercapped>
+            <isflipped>false</isflipped>
+          </nosecone>
+
+          <bodytube>
+            <name>Payload Bay</name>
+            <id>56a70909-5408-4783-8cf8-3adbf6cf8e1e</id>
+            <appearance>
+              <paint red="255" green="127" blue="0" alpha="255"/>
+              <shine>0.3</shine>
+            </appearance>
+            <finish>normal</finish>
+            <material type="bulk" density="855.2" group="Custom">Paper, kraft glassine, LOC tube avg</material>
+            <length>0.07619999999999999</length>
+            <thickness>0.0012700000000000003</thickness>
+            <radius>0.0508</radius>
+
+            <subcomponents>
+              <tubecoupler>
+                <name>Tube Coupler</name>
+                <id>1b6ccd8c-3617-4ef0-a8b9-8d7c2254b5df</id>
+                <axialoffset method="bottom">0.10159999999999998</axialoffset>
+                <position type="bottom">0.10159999999999998</position>
+                <material type="bulk" density="789.6" group="Custom">Paper, kraft, LOC coupler avg</material>
+                <length>0.127</length>
+                <radialposition>0.0</radialposition>
+                <radialdirection>0.0</radialdirection>
+                <outerradius>0.0493268</outerradius>
+                <thickness>8.890000000000009E-4</thickness>
+
+                <subcomponents>
+                  <bulkhead>
+                    <name>Bulkhead</name>
+                    <id>ea8ebe8b-955b-4d0e-bc42-bad00893b21e</id>
+                    <instancecount>1</instancecount>
+                    <instanceseparation>0.0</instanceseparation>
+                    <axialoffset method="bottom">0.0</axialoffset>
+                    <position type="bottom">0.0</position>
+                    <material type="bulk" density="680.8" group="Custom">Birch</material>
+                    <length>0.004762499999999999</length>
+                    <radialposition>0.0</radialposition>
+                    <radialdirection>0.0</radialdirection>
+                    <outerradius>0.04953</outerradius>
+                  </bulkhead>
+                </subcomponents>
+              </tubecoupler>
+            </subcomponents>
+          </bodytube>
+
+          <bodytube>
+            <name>Sustainer Forward Airframe</name>
+            <id>92424dbc-97f5-42b3-be18-0a744363a3a4</id>
+            <appearance>
+              <paint red="255" green="127" blue="0" alpha="255"/>
+              <shine>0.3</shine>
+            </appearance>
+            <finish>normal</finish>
+            <material type="bulk" density="855.2" group="Custom">Paper, kraft glassine, LOC tube avg</material>
+            <length>0.43179999999999996</length>
+            <thickness>0.0012700000000000003</thickness>
+            <radius>0.0508</radius>
+
+            <subcomponents>
+              <parachute>
+                <name>Sustainer Main</name>
+                <id>65ecc4da-55e7-4a50-995b-8cae6ad9fe7f</id>
+                <axialoffset method="middle">0.0</axialoffset>
+                <position type="middle">0.0</position>
+                <packedlength>0.025</packedlength>
+                <packedradius>0.0125</packedradius>
+                <radialposition>0.0</radialposition>
+                <radialdirection>0.0</radialdirection>
+                <cd>auto</cd>
+                <material type="surface" density="0.0589" group="Custom">Nylon fabric, ripstop, 1.9 oz actual</material>
+                <deployevent>ejection</deployevent>
+                <deployaltitude>200.0</deployaltitude>
+                <deploydelay>0.0</deploydelay>
+                <deploymentconfiguration configid="cf7a0b8c-19e9-4112-912f-505bc8e01067">
+                  <deployevent>altitude</deployevent>
+                  <deployaltitude>152.4</deployaltitude>
+                  <deploydelay>0.0</deploydelay>
+                </deploymentconfiguration>
+                <deploymentconfiguration configid="fadeeef3-4aa4-49e9-9581-71e14fa91c14">
+                  <deployevent>altitude</deployevent>
+                  <deployaltitude>152.4</deployaltitude>
+                  <deploydelay>0.0</deploydelay>
+                </deploymentconfiguration>
+                <diameter>0.9144</diameter>
+                <linecount>10</linecount>
+                <linelength>0.9144</linelength>
+                <linematerial type="line" density="0.0035" group="Custom">Nylon Paracord, 275 lb, 2.38 mm dia.</linematerial>
+              </parachute>
+            </subcomponents>
+          </bodytube>
+
+          <bodytube>
+            <name>Sustainer Switch Band</name>
+            <id>75df65c7-7577-4f9e-8fdf-203330caba8e</id>
+            <appearance>
+              <paint red="0" green="0" blue="0" alpha="255"/>
+              <shine>0.3</shine>
+            </appearance>
+            <finish>normal</finish>
+            <material type="bulk" density="855.2" group="Custom">Paper, kraft glassine, LOC tube avg</material>
+            <length>0.0254</length>
+            <thickness>0.0012700000000000003</thickness>
+            <radius>0.0508</radius>
+
+            <subcomponents>
+              <tubecoupler>
+                <name>Tube Coupler</name>
+                <id>12474132-2b01-4503-87c9-27e6cd58a50f</id>
+                <axialoffset method="middle">0.0</axialoffset>
+                <position type="middle">0.0</position>
+                <material type="bulk" density="789.6" group="Custom">Paper, kraft, LOC coupler avg</material>
+                <length>0.2032</length>
+                <radialposition>0.0</radialposition>
+                <radialdirection>0.0</radialdirection>
+                <outerradius>0.0493268</outerradius>
+                <thickness>8.890000000000009E-4</thickness>
+
+                <subcomponents>
+                  <bulkhead>
+                    <name>Bulkhead</name>
+                    <id>7883e2a1-af01-473a-8829-2ee7f449020f</id>
+                    <instancecount>1</instancecount>
+                    <instanceseparation>0.0</instanceseparation>
+                    <axialoffset method="top">-0.0047498</axialoffset>
+                    <position type="top">-0.0047498</position>
+                    <material type="bulk" density="680.8" group="Custom">Birch</material>
+                    <length>0.004762499999999999</length>
+                    <radialposition>0.0</radialposition>
+                    <radialdirection>0.0</radialdirection>
+                    <outerradius>0.04953</outerradius>
+                  </bulkhead>
+
+                  <bulkhead>
+                    <name>Bulkhead</name>
+                    <id>9836b369-28be-4825-81d5-b9c5d17d3bdf</id>
+                    <instancecount>1</instancecount>
+                    <instanceseparation>0.0</instanceseparation>
+                    <axialoffset method="top">0.0</axialoffset>
+                    <position type="top">0.0</position>
+                    <material type="bulk" density="680.8" group="Custom">Birch</material>
+                    <length>0.004762499999999999</length>
+                    <radialposition>0.0</radialposition>
+                    <radialdirection>0.0</radialdirection>
+                    <outerradius>0.048641</outerradius>
+                  </bulkhead>
+
+                  <tubecoupler>
+                    <name>Tube Coupler</name>
+                    <id>e67b1b59-102a-4e6b-a8f3-820410b0b8a8</id>
+                    <axialoffset method="middle">0.0</axialoffset>
+                    <position type="middle">0.0</position>
+                    <material type="bulk" density="603.3" group="Custom">Paper, kraft, LOC coupler stiffener avg</material>
+                    <length>0.1937004</length>
+                    <radialposition>0.0</radialposition>
+                    <radialdirection>0.0</radialdirection>
+                    <outerradius>0.0480695</outerradius>
+                    <thickness>0.002921</thickness>
+                  </tubecoupler>
+
+                  <bulkhead>
+                    <name>Bulkhead</name>
+                    <id>46b32aa1-dc29-4f0d-8de9-5b07a9836915</id>
+                    <instancecount>1</instancecount>
+                    <instanceseparation>0.0</instanceseparation>
+                    <axialoffset method="bottom">0.0</axialoffset>
+                    <position type="bottom">0.0</position>
+                    <material type="bulk" density="680.8" group="Custom">Birch</material>
+                    <length>0.004762499999999999</length>
+                    <radialposition>0.0</radialposition>
+                    <radialdirection>0.0</radialdirection>
+                    <outerradius>0.048641</outerradius>
+                  </bulkhead>
+
+                  <bulkhead>
+                    <name>Bulkhead</name>
+                    <id>8cf0397d-b6ab-40cc-b32f-84c4b3f80116</id>
+                    <instancecount>1</instancecount>
+                    <instanceseparation>0.0</instanceseparation>
+                    <axialoffset method="bottom">0.0047498</axialoffset>
+                    <position type="bottom">0.0047498</position>
+                    <material type="bulk" density="680.8" group="Custom">Birch</material>
+                    <length>0.004762499999999999</length>
+                    <radialposition>0.0</radialposition>
+                    <radialdirection>0.0</radialdirection>
+                    <outerradius>0.04953</outerradius>
+                  </bulkhead>
+                </subcomponents>
+              </tubecoupler>
+
+              <railbutton>
+                <name>Rail Button</name>
+                <id>f738e5e9-fc24-4343-bb6e-8908d05711d3</id>
+                <instancecount>2</instancecount>
+                <instanceseparation>0.44195999999999996</instanceseparation>
+                <angleoffset method="relative">180.0</angleoffset>
+                <axialoffset method="middle">0.0</axialoffset>
+                <position type="middle">0.0</position>
+                <finish>normal</finish>
+                <material type="bulk" density="1420.0" group="Plastics">Delrin</material>
+                <outerdiameter>0.0097</outerdiameter>
+                <innerdiameter>0.008</innerdiameter>
+                <height>0.0097</height>
+                <baseheight>0.002</baseheight>
+                <flangeheight>0.002</flangeheight>
+                <screwheight>0.0</screwheight>
+              </railbutton>
+            </subcomponents>
+          </bodytube>
+
+          <bodytube>
+            <name>Sustainer Aft Airframe</name>
+            <id>a26f8769-5263-48fc-b66a-4cff8470dc58</id>
+            <appearance>
+              <paint red="255" green="127" blue="0" alpha="255"/>
+              <shine>0.3</shine>
+            </appearance>
+            <finish>normal</finish>
+            <material type="bulk" density="855.2" group="Custom">Paper, kraft glassine, LOC tube avg</material>
+            <length>0.381</length>
+            <thickness>0.0012700000000000003</thickness>
+            <radius>0.0508</radius>
+
+            <subcomponents>
+              <parachute>
+                <name>Sustainer Drogue</name>
+                <id>54f964b5-1dad-47ca-a43d-7cf245759018</id>
+                <axialoffset method="middle">0.0</axialoffset>
+                <position type="middle">0.0</position>
+                <packedlength>0.025</packedlength>
+                <packedradius>0.0125</packedradius>
+                <radialposition>0.0</radialposition>
+                <radialdirection>0.0</radialdirection>
+                <cd>auto</cd>
+                <material type="surface" density="0.0589" group="Custom">Nylon fabric, ripstop, 1.9 oz actual</material>
+                <deployevent>ejection</deployevent>
+                <deployaltitude>200.0</deployaltitude>
+                <deploydelay>0.0</deploydelay>
+                <deploymentconfiguration configid="cf7a0b8c-19e9-4112-912f-505bc8e01067">
+                  <deployevent>apogee</deployevent>
+                  <deployaltitude>200.0</deployaltitude>
+                  <deploydelay>0.0</deploydelay>
+                </deploymentconfiguration>
+                <deploymentconfiguration configid="fadeeef3-4aa4-49e9-9581-71e14fa91c14">
+                  <deployevent>apogee</deployevent>
+                  <deployaltitude>200.0</deployaltitude>
+                  <deploydelay>0.0</deploydelay>
+                </deploymentconfiguration>
+                <diameter>0.30479999999999996</diameter>
+                <linecount>6</linecount>
+                <linelength>0.30479999999999996</linelength>
+                <linematerial type="line" density="0.0016" group="Custom">Nylon Paracord, 110 lb, 1/16 in. dia.</linematerial>
+              </parachute>
+            </subcomponents>
+          </bodytube>
+
+          <bodytube>
+            <name>Sustainer Fin Section</name>
+            <id>797a787d-3cfc-4631-9779-0726db8270a8</id>
+            <appearance>
+              <paint red="255" green="127" blue="0" alpha="255"/>
+              <shine>0.3</shine>
+            </appearance>
+            <finish>normal</finish>
+            <material type="bulk" density="855.2" group="Custom">Paper, kraft glassine, LOC tube avg</material>
+            <length>0.17779999999999999</length>
+            <thickness>0.0012700000000000003</thickness>
+            <radius>0.0508</radius>
+
+            <subcomponents>
+              <tubecoupler>
+                <name>Tube Coupler</name>
+                <id>5ec3bffd-83dd-4684-ab84-bdc6c6cc0c4a</id>
+                <axialoffset method="top">-0.1016</axialoffset>
+                <position type="top">-0.1016</position>
+                <material type="bulk" density="789.6" group="Custom">Paper, kraft, LOC coupler avg</material>
+                <length>0.12065</length>
+                <radialposition>0.0</radialposition>
+                <radialdirection>0.0</radialdirection>
+                <outerradius>0.0493268</outerradius>
+                <thickness>8.890000000000009E-4</thickness>
+
+                <subcomponents>
+                  <bulkhead>
+                    <name>Bulkhead</name>
+                    <id>15da66e1-4072-4775-87f6-c0df55da51d4</id>
+                    <instancecount>1</instancecount>
+                    <instanceseparation>0.0</instanceseparation>
+                    <axialoffset method="top">0.0</axialoffset>
+                    <position type="top">0.0</position>
+                    <material type="bulk" density="724.9956534840001" group="Custom">[material:Aircraft plywood (LOC)]</material>
+                    <length>0.004775199999999999</length>
+                    <radialposition>0.0</radialposition>
+                    <radialdirection>0.0</radialdirection>
+                    <outerradius>0.048641</outerradius>
+                  </bulkhead>
+                </subcomponents>
+              </tubecoupler>
+
+              <centeringring>
+                <name>Centering Ring</name>
+                <id>003002a0-43a9-44d9-8436-53aea3a6afdb</id>
+                <instancecount>1</instancecount>
+                <instanceseparation>0.0</instanceseparation>
+                <axialoffset method="bottom">-0.1523999999999999</axialoffset>
+                <position type="bottom">-0.1523999999999999</position>
+                <material type="bulk" density="680.0" group="Custom">Plywood, Baltic birch, bulk</material>
+                <length>0.00635</length>
+                <radialposition>0.0</radialposition>
+                <radialdirection>0.0</radialdirection>
+                <outerradius>0.0494919</outerradius>
+                <innerradius>0.0394081</innerradius>
+              </centeringring>
+
+              <trapezoidfinset>
+                <name>Trapezoidal Fin Set</name>
+                <id>83e5d38e-073a-40be-ae0c-ee037d74217e</id>
+                <appearance>
+                  <paint red="0" green="0" blue="0" alpha="255"/>
+                  <shine>0.3</shine>
+                </appearance>
+                <instancecount>3</instancecount>
+                <fincount>3</fincount>
+                <radiusoffset method="surface">0.0</radiusoffset>
+                <angleoffset method="relative">0.0</angleoffset>
+                <rotation>0.0</rotation>
+                <axialoffset method="bottom">-0.00635</axialoffset>
+                <position type="bottom">-0.00635</position>
+                <finish>normal</finish>
+                <material type="bulk" density="630.0" group="Woods">Plywood (birch)</material>
+                <thickness>0.003175</thickness>
+                <crosssection>square</crosssection>
+                <cant>0.0</cant>
+                <tabheight>0.011429999999999996</tabheight>
+                <tablength>0.1460499999999999</tablength>
+                <tabposition relativeto="center">5.551115123125783E-17</tabposition>
+                <tabposition relativeto="middle">5.551115123125783E-17</tabposition>
+                <filletradius>0.0</filletradius>
+                <filletmaterial type="bulk" density="680.0" group="PaperProducts">Cardboard</filletmaterial>
+                <rootchord>0.14604999999999999</rootchord>
+                <tipchord>0.07619999999999999</tipchord>
+                <sweeplength>0.03809999999999997</sweeplength>
+                <height>0.15239999999999998</height>
+              </trapezoidfinset>
+
+              <innertube>
+                <name>Inner Tube</name>
+                <id>140e10eb-d065-46dc-996d-6552df9c2ff6</id>
+                <axialoffset method="bottom">0.0</axialoffset>
+                <position type="bottom">0.0</position>
+                <material type="bulk" density="855.2" group="Custom">Paper, kraft glassine, LOC tube avg</material>
+                <length>0.15875</length>
+                <radialposition>0.0</radialposition>
+                <radialdirection>0.0</radialdirection>
+                <outerradius>0.03937</outerradius>
+                <thickness>0.0012700000000000072</thickness>
+                <clusterconfiguration>single</clusterconfiguration>
+                <clusterscale>1.0</clusterscale>
+                <clusterrotation>0.0</clusterrotation>
+
+                <subcomponents>
+                  <centeringring>
+                    <name>Centering Ring</name>
+                    <id>49ad4403-2047-4192-bf0b-ff2cee380a8a</id>
+                    <instancecount>1</instancecount>
+                    <instanceseparation>0.0</instanceseparation>
+                    <axialoffset method="top">0.0</axialoffset>
+                    <position type="top">0.0</position>
+                    <material type="bulk" density="680.0" group="Custom">Plywood, Baltic birch, bulk</material>
+                    <length>0.00635</length>
+                    <radialposition>0.0</radialposition>
+                    <radialdirection>0.0</radialdirection>
+                    <outerradius>0.038061899999999996</outerradius>
+                    <innerradius>0.020802599999999997</innerradius>
+                  </centeringring>
+
+                  <centeringring>
+                    <name>Centering Ring</name>
+                    <id>7dc1a5f0-196e-4f6b-b012-8309dea7b9e2</id>
+                    <instancecount>1</instancecount>
+                    <instanceseparation>0.0</instanceseparation>
+                    <axialoffset method="bottom">-0.08889999999999999</axialoffset>
+                    <position type="bottom">-0.08889999999999999</position>
+                    <material type="bulk" density="680.0" group="Custom">Plywood, Baltic birch, bulk</material>
+                    <length>0.00635</length>
+                    <radialposition>0.0</radialposition>
+                    <radialdirection>0.0</radialdirection>
+                    <outerradius>0.038061899999999996</outerradius>
+                    <innerradius>0.020802599999999997</innerradius>
+                  </centeringring>
+
+                  <innertube>
+                    <name>Sustainer Motor Mount</name>
+                    <id>0f27a531-7a07-464b-bf8f-f930cb0639b4</id>
+                    <axialoffset method="bottom">0.0</axialoffset>
+                    <position type="bottom">0.0</position>
+                    <material type="bulk" density="855.2" group="Custom">Paper, kraft glassine, LOC tube avg</material>
+                    <length>0.15875</length>
+                    <radialposition>0.0</radialposition>
+                    <radialdirection>0.0</radialdirection>
+                    <outerradius>0.0206375</outerradius>
+                    <thickness>0.0013335000000000014</thickness>
+                    <clusterconfiguration>single</clusterconfiguration>
+                    <clusterscale>1.0</clusterscale>
+                    <clusterrotation>0.0</clusterrotation>
+                    <motormount>
+                      <ignitionevent>launch</ignitionevent>
+                      <ignitiondelay>0.0</ignitiondelay>
+                      <overhang>0.0</overhang>
+                      <motor configid="cf7a0b8c-19e9-4112-912f-505bc8e01067">
+                        <type>reload</type>
+                        <manufacturer>AeroTech</manufacturer>
+                        <digest>18271c30f81ec3213a037e53a5b678dc</digest>
+                        <designation>H148R</designation>
+                        <diameter>0.038</diameter>
+                        <length>0.152</length>
+                        <delay>0.0</delay>
+                      </motor>
+                      <ignitionconfiguration configid="cf7a0b8c-19e9-4112-912f-505bc8e01067">
+                        <ignitionevent>launch</ignitionevent>
+                        <ignitiondelay>0.0</ignitiondelay>
+                      </ignitionconfiguration>
+                      <motor configid="fadeeef3-4aa4-49e9-9581-71e14fa91c14">
+                        <type>reload</type>
+                        <manufacturer>AeroTech</manufacturer>
+                        <digest>98ae79d6746a616fdd637d75f4c97eb6</digest>
+                        <designation>I59WN</designation>
+                        <diameter>0.038</diameter>
+                        <length>0.232</length>
+                        <delay>none</delay>
+                      </motor>
+                      <ignitionconfiguration configid="fadeeef3-4aa4-49e9-9581-71e14fa91c14">
+                        <ignitionevent>launch</ignitionevent>
+                        <ignitiondelay>0.0</ignitiondelay>
+                      </ignitionconfiguration>
+                    </motormount>
+                  </innertube>
+                </subcomponents>
+              </innertube>
+
+              <centeringring>
+                <name>Centering Ring</name>
+                <id>41aa377d-9a77-4611-8d50-b4570e74a2ef</id>
+                <instancecount>1</instancecount>
+                <instanceseparation>0.0</instanceseparation>
+                <axialoffset method="bottom">0.0</axialoffset>
+                <position type="bottom">0.0</position>
+                <material type="bulk" density="680.0" group="Custom">Plywood, Baltic birch, bulk</material>
+                <length>0.00635</length>
+                <radialposition>0.0</radialposition>
+                <radialdirection>0.0</radialdirection>
+                <outerradius>0.0494919</outerradius>
+                <innerradius>0.0394081</innerradius>
+              </centeringring>
+            </subcomponents>
+          </bodytube>
+        </subcomponents>
+      </stage>
+    </subcomponents>
+  </rocket>
+
+  <simulations>
+    <simulation status="notsimulated">
+      <name>Simulation 1</name>
+      <simulator>RK4Simulator</simulator>
+      <calculator>BarrowmanCalculator</calculator>
+      <conditions>
+        <configid>cf7a0b8c-19e9-4112-912f-505bc8e01067</configid>
+        <launchrodlength>3.048</launchrodlength>
+        <launchintowind>true</launchintowind>
+        <launchrodangle>0.0</launchrodangle>
+        <launchroddirection>90.0</launchroddirection>
+        <windaverage>1.9982688</windaverage>
+        <windturbulence>0.1</windturbulence>
+        <winddirection>1.5707963267948966</winddirection>
+        <wind model="average">
+          <speed>1.9982688</speed>
+          <direction>1.5707963267948966</direction>
+          <standarddeviation>0.19982688</standarddeviation>
+        </wind>
+        <wind model="multilevel" altituderef="msl">
+          <windlevel altitude="0.0" speed="3.8" direction="3.0892327760299634" standarddeviation="1.52"/>
+        </wind>
+        <windmodeltype>Average</windmodeltype>
+        <launchaltitude>0.0</launchaltitude>
+        <launchlatitude>32.367</launchlatitude>
+        <launchlongitude>-106.83</launchlongitude>
+        <geodeticmethod>spherical</geodeticmethod>
+        <atmosphere model="isa"/>
+        <timestep>0.2</timestep>
+        <maxtime>1200.0</maxtime>
+      </conditions>
+      <flightdata maxaltitude="674.979" maxvelocity="158.799" maxacceleration="110.389" maxmach="0.468" timetoapogee="11.091" flighttime="64.194" groundhitvelocity="6.194" launchrodvelocity="20.087" deploymentvelocity="19.044" optimumdelay="8.021">
+        <warning type="Other">
+          <id>fe41ee52-93ba-497a-a873-24fbc7790483</id>
+          <description>Open forward airframe (diameter &gt; 0)</description>
+          <priority>LOW</priority>
+          <source>00000000-0000-0000-0000-000000000000</source>
+          Open forward airframe (diameter &gt; 0):  &quot;Interstage&quot;
+        </warning>
+      </flightdata>
+    </simulation>
+
+    <simulation status="notsimulated">
+      <name>Simulation 2</name>
+      <simulator>RK4Simulator</simulator>
+      <calculator>BarrowmanCalculator</calculator>
+      <conditions>
+        <configid>fadeeef3-4aa4-49e9-9581-71e14fa91c14</configid>
+        <launchrodlength>1.016</launchrodlength>
+        <launchintowind>true</launchintowind>
+        <launchrodangle>0.0</launchrodangle>
+        <launchroddirection>90.0</launchroddirection>
+        <windaverage>1.9982688</windaverage>
+        <windturbulence>0.1</windturbulence>
+        <winddirection>1.5707963267948966</winddirection>
+        <wind model="average">
+          <speed>1.9982688</speed>
+          <direction>1.5707963267948966</direction>
+          <standarddeviation>0.19982688</standarddeviation>
+        </wind>
+        <wind model="multilevel" altituderef="msl">
+          <windlevel altitude="0.0" speed="3.8" direction="3.0892327760299634" standarddeviation="1.52"/>
+        </wind>
+        <windmodeltype>Average</windmodeltype>
+        <launchaltitude>0.0</launchaltitude>
+        <launchlatitude>32.367</launchlatitude>
+        <launchlongitude>-106.83</launchlongitude>
+        <geodeticmethod>spherical</geodeticmethod>
+        <atmosphere model="isa"/>
+        <timestep>0.2</timestep>
+        <maxtime>1200.0</maxtime>
+      </conditions>
+      <flightdata maxaltitude="1374.986" maxvelocity="175.584" maxacceleration="116.588" maxmach="0.518" timetoapogee="16.296" flighttime="103.528" groundhitvelocity="6.317" launchrodvelocity="15.911" deploymentvelocity="19.427" optimumdelay="6.177">
+        <warning type="Other">
+          <id>fe41ee52-93ba-497a-a873-24fbc7790483</id>
+          <description>Open forward airframe (diameter &gt; 0)</description>
+          <priority>LOW</priority>
+          <source>00000000-0000-0000-0000-000000000000</source>
+          Open forward airframe (diameter &gt; 0):  &quot;Interstage&quot;
+        </warning>
+      </flightdata>
+    </simulation>
+  </simulations>
+  <photostudio>
+    <roll>3.14</roll>
+    <yaw>0.0</yaw>
+    <pitch>2.05</pitch>
+    <advance>0.0</advance>
+    <viewAlt>-0.00464788732394375</viewAlt>
+    <viewAz>2.3942292490118717</viewAz>
+    <viewDistance>1.778</viewDistance>
+    <fov>1.4</fov>
+    <lightAlt>0.35</lightAlt>
+    <lightAz>-1.0</lightAz>
+    <sunlight red="255" green="255" blue="255" alpha="255"/>
+    <ambiance>0.30000001192092896</ambiance>
+    <skyColor red="55" green="95" blue="155" alpha="255"/>
+    <motionBlurred>false</motionBlurred>
+    <flame>false</flame>
+    <flameColor red="255" green="100" blue="50" alpha="255"/>
+    <smoke>false</smoke>
+    <smokeColor red="230" green="230" blue="230" alpha="102"/>
+    <sparks>false</sparks>
+    <exhaustScale>1.0</exhaustScale>
+    <flameAspectRatio>1.0</flameAspectRatio>
+    <sparkConcentration>0.2</sparkConcentration>
+    <sparkWeight>0.0</sparkWeight>
+    <sky>net.sf.openrocket.gui.figure3d.photo.sky.builtin.Mountains</sky>
+  </photostudio>
+  <docprefs>
+    <docmaterials>
+      <material>BULK|Birch|680.8|Custom</material>
+      <material>BULK|Delrin|1420.0|Custom</material>
+      <material>LINE|Nylon Paracord, 110 lb, 1/16 in. dia.|0.0016|Custom</material>
+      <material>LINE|Nylon Paracord, 275 lb, 2.38 mm dia.|0.0035|Custom</material>
+      <material>SURFACE|Nylon fabric, ripstop, 1.9 oz actual|0.0589|Custom</material>
+      <material>BULK|Paper, kraft glassine, LOC tube avg|855.2|Custom</material>
+      <material>BULK|Paper, kraft, LOC coupler avg|789.6|Custom</material>
+      <material>BULK|Paper, kraft, LOC coupler stiffener avg|603.3|Custom</material>
+      <material>BULK|Plywood (birch)|630.0|Custom</material>
+      <material>BULK|Plywood, Baltic birch, bulk|680.0|Custom</material>
+      <material>BULK|Polypropylene, bulk|946.0|Custom</material>
+      <material>BULK|[material:Aircraft plywood (LOC)]|724.9956534840001|Custom</material>
+      <material>BULK|[material:Kraft phenolic]|958.7050344900001|Custom</material>
+    </docmaterials>
+  </docprefs>
+</openrocket>

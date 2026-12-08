@@ -1,0 +1,15 @@
+[package]
+name = "fake_chips_ffi"
+version = "0.1.0"
+edition = "2021"
+description = "C interface to the fake chips, so the original Arduino firmware (.ino) can run on them"
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+fake_chips = { path = ".." }
+# OpenRocket sensor CSV reading and the sample -> physics mapping shared with the Rust replay
+sim = { path = "../../sim" }
+embedded-hal = "1.0"
+embedded-io = "0.6"

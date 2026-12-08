@@ -1,3 +1,3 @@
 [workspace]
-members = ["drivers", "flight", "sim"]
+members = ["drivers", "fake_chips", "fake_chips/ffi", "flight", "sim"]
 resolver = "2"
