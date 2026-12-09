@@ -1,0 +1,21 @@
+[package]
+name = "driver_tasks"
+version = "0.1.0"
+edition = "2024"
+description = "The drivers as strangelove tasks, on the fake chips"
+
+# Own workspace: strangelove needs the nightly in rust-toolchain.toml, the rest of rust/ doesn't.
+[workspace]
+
+[dependencies]
+drivers = { path = "../drivers" }
+fake_chips = { path = "../fake_chips" }
+# only for demo_flight.rs
+flight = { path = "../flight" }
+sim = { path = "../sim" }
+strangelove = { path = "../../../strangelove-master/crates/strangelove", features = ["mock", "test"] }
+embedded-hal = "1.0"
+embedded-io = "0.6"
+# strangelove::time is embassy-time; on the laptop its clock is stepped by board::advance
+embassy-time = { version = "0.5", features = ["mock-driver", "generic-queue-64"] }
+critical-section = { version = "1", features = ["std"] }

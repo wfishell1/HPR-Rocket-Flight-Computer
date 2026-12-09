@@ -28,3 +28,6 @@ rust/fake_chips/ino_board/ino_board.dSYM/
 
 # Strangelove clone (its own repo)
 strangelove/
+
+# Flights with injected faults (regenerate with OpenRocket/tools/fly_faults.py)
+OpenRocket/faults/

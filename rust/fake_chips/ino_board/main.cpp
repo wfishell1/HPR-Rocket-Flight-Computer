@@ -36,6 +36,16 @@ static void onCrash(int sig) {
   _exit(128 + sig);
 }
 
+// The firmware is stuck in an endless loop (Wire.h): save what the board did and stop.
+static std::string g_prefix;
+static FILE* g_events = nullptr;
+static void onHang() {
+  fprintf(stderr, "[harness] HUNG waiting for I2C at flight time %.3f s\n", fcb_flight_time_s());
+  if (g_events) fclose(g_events);
+  fcb_write_results(g_prefix.c_str());
+  _exit(3);
+}
+
 #ifndef MAIN_CODE_DIR
 #error "build with -DMAIN_CODE_DIR=\"...\""
 #endif
@@ -80,6 +90,9 @@ int main(int argc, char** argv) {
   }
   if (prefix.empty()) prefix = csv.substr(0, csv.rfind('.')) + "_ino";
 
+  g_prefix = prefix;
+  g_onHang = onHang;
+
   // the SD card, prepared for flight
   std::string settingsTxt = slurp(std::string(MAIN_CODE_DIR) + "/Settings.txt");
   if (profile == "2") {
@@ -118,6 +131,7 @@ int main(int argc, char** argv) {
   fprintf(stderr, "setup() done; flight starts in %.1f s of pad time\n", pad_hold);
 
   FILE* ev = fopen((prefix + "_events.csv").c_str(), "w");
+  g_events = ev;
   fprintf(ev, "flight_time_s,code\n");
   int lastEvent = -1;
   double endAt = 1e30;

@@ -242,6 +242,7 @@ pub unsafe extern "C" fn fcb_i2c_write(bus: u8, addr: u8, data: *const u8, len: 
     with(|b| {
         let p = b.p();
         match (bus, i2c_chip(b, addr)) {
+            _ if p.faults.silences(addr) => 2,
             (0, Some(chip)) => {
                 chip.write(data, &p);
                 0
@@ -261,6 +262,7 @@ pub unsafe extern "C" fn fcb_i2c_read(bus: u8, addr: u8, buf: *mut u8, len: usiz
     with(|b| {
         let p = b.p();
         match (bus, i2c_chip(b, addr)) {
+            _ if p.faults.silences(addr) => 0,
             (0, Some(chip)) => {
                 chip.read(buf, &p);
                 buf.len()
