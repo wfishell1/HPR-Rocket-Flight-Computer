@@ -13,8 +13,10 @@ OpenRocket/harness/telem_oracle
 # Generated AST comparison output (regenerate with rust/ast_compare/*.py)
 rust/ast_compare/out/
 
-# Local stale snapshot of strangelove (the real one lives in its own repo)
+# Local copies of strangelove, if anyone keeps one. Not used by the build: rust/driver_tasks
+# fetches strangelove from GitHub at the commit pinned in its Cargo.toml.
 strangelove-master/
+strangelove/
 
 # macOS
 .DS_Store
@@ -25,9 +27,6 @@ rust/fake_chips/ino_board/build/
 rust/fake_chips/ino_board/out/
 rust/fake_chips/ino_board/ino_board
 rust/fake_chips/ino_board/ino_board.dSYM/
-
-# Strangelove clone (its own repo)
-strangelove/
 
 # Flights with injected faults (regenerate with OpenRocket/tools/fly_faults.py)
 OpenRocket/faults/
