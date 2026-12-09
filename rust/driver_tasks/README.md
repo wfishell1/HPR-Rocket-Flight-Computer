@@ -9,8 +9,10 @@ The drivers in `rust/drivers` as strangelove tasks, running on the fake chips on
 The last one flies an OpenRocket flight with a stand-in flight task (`demo_flight.rs`).
 `OpenRocket/tools/fly_faults.py` uses it to compare hardware faults against the original C++.
 
-Needs `strangelove-master` next to this repo, and the nightly in `rust-toolchain.toml` (rustup
-installs it). This is its own workspace, so the rest of `rust/` still builds without either.
+Cargo fetches strangelove from GitHub at the commit pinned in `Cargo.toml` (no local clone
+needed); to move to a newer strangelove, change `rev` there and rerun the tests. Also needs the
+nightly in `rust-toolchain.toml` (rustup installs it). This is its own workspace, so the rest of
+`rust/` still builds without either.
 
 ## Tasks
 

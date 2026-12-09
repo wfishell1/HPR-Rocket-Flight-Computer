@@ -290,6 +290,7 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 [[package]]
 name = "mpu-layout"
 version = "0.0.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 
 [[package]]
 name = "nb"
@@ -397,6 +398,7 @@ checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 [[package]]
 name = "strangelove"
 version = "0.1.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 dependencies = [
  "cortex-m-rt",
  "critical-section",
@@ -416,6 +418,7 @@ dependencies = [
 [[package]]
 name = "strangelove-arch"
 version = "0.0.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 dependencies = [
  "mpu-layout",
  "psm",
@@ -429,10 +432,12 @@ dependencies = [
 [[package]]
 name = "strangelove-chip"
 version = "0.0.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 
 [[package]]
 name = "strangelove-executor"
 version = "0.1.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 dependencies = [
  "critical-section",
  "defmt",
@@ -450,6 +455,7 @@ dependencies = [
 [[package]]
 name = "strangelove-executor-macros"
 version = "0.1.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -459,6 +465,7 @@ dependencies = [
 [[package]]
 name = "strangelove-logging"
 version = "0.1.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 dependencies = [
  "critical-section",
  "defmt",
@@ -469,10 +476,12 @@ dependencies = [
 [[package]]
 name = "strangelove-mailbox"
 version = "0.1.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 
 [[package]]
 name = "strangelove-mock"
 version = "0.0.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 dependencies = [
  "strangelove-chip",
  "strangelove-executor",
@@ -481,10 +490,12 @@ dependencies = [
 [[package]]
 name = "strangelove-stack"
 version = "0.1.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 
 [[package]]
 name = "strangelove-syscall"
 version = "0.1.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 dependencies = [
  "strangelove-task-id",
 ]
@@ -492,6 +503,7 @@ dependencies = [
 [[package]]
 name = "strangelove-task"
 version = "0.1.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 dependencies = [
  "defmt",
  "strangelove-arch",
@@ -505,10 +517,12 @@ dependencies = [
 [[package]]
 name = "strangelove-task-id"
 version = "0.1.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 
 [[package]]
 name = "strangelove-time"
 version = "0.1.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 dependencies = [
  "critical-section",
  "strangelove-chip",
@@ -518,6 +532,7 @@ dependencies = [
 [[package]]
 name = "strangelove-time-driver"
 version = "0.1.0"
+source = "git+https://github.com/PLSysSec/strangelove?rev=7022c13149e374143ae34ff1a0d3f2fd17758616#7022c13149e374143ae34ff1a0d3f2fd17758616"
 dependencies = [
  "embassy-time-driver",
  "strangelove-arch",

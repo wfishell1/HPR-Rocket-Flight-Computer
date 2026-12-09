@@ -13,7 +13,7 @@ fake_chips = { path = "../fake_chips" }
 # only for demo_flight.rs
 flight = { path = "../flight" }
 sim = { path = "../sim" }
-strangelove = { path = "../../../strangelove-master/crates/strangelove", features = ["mock", "test"] }
+strangelove = { git = "https://github.com/PLSysSec/strangelove", rev = "7022c13149e374143ae34ff1a0d3f2fd17758616", features = ["mock", "test"] }
 embedded-hal = "1.0"
 embedded-io = "0.6"
 # strangelove::time is embassy-time; on the laptop its clock is stepped by board::advance
