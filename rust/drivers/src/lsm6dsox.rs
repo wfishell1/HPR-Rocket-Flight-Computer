@@ -65,6 +65,16 @@ impl<R: RegisterController> Lsm6dsoxDriver<R> {
         Ok(parse(&bytes))
     }
 
+    // false if the chip lost its settings (a voltage dip resets it, then it reads all zeros)
+    pub fn is_configured(&mut self) -> Result<bool, Error<R::Error>> {
+        for &(reg, val) in CONFIG {
+            if self.reg_ctrl.read_byte(reg)? != val {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     pub fn accel_scale(&self) -> f32 { ACCEL_SCALE }
 
     pub fn accel_saturation(&self) -> i16 { ACCEL_SATURATION }

@@ -5,6 +5,7 @@
 //! The output is a per-sample trace with the same columns as `*_cpp_trace.csv`, and the
 //! list of radio events, so the two can be compared directly.
 
+use fake_chips::{Faults, Lis3mdl, Lsm6dsox, Ms5611, Silent};
 use flight::acceleration::{AccelConfig, AccelScale};
 use flight::flight_loop::{BaroReading, FlightComputer, LoopConfig, SensorFrame, TickReport};
 use flight::settings::{FlightProfile, PyroRole, Settings};
@@ -27,6 +28,8 @@ pub struct Sample {
     pub gps_east_m: f64,
     pub gps_north_m: f64,
     pub gps_alt_asl_m: f64,
+    /// from the optional `fault` column (OpenRocket/tools/inject_faults.py)
+    pub faults: Faults,
 }
 
 /// Same options as the C++ harness command line.
@@ -123,9 +126,23 @@ pub fn parse_sensors(text: &str) -> Result<Vec<Sample>, String> {
     let (gr, gp, gy) = (col("gyro_roll_dps")?, col("gyro_pitch_dps")?, col("gyro_yaw_dps")?);
     let temp = col("baro_temp_c").ok();
     let (ge, gn, ga) = (col("gps_east_m").ok(), col("gps_north_m").ok(), col("gps_alt_asl_m").ok());
+    let fault = col("fault").ok();
+    let mut imu_resets = 0;
     let mut out = Vec::new();
     for line in lines {
         let f: Vec<&str> = line.split(',').collect();
+        let silent = match fault.map_or("", |i| f[i]) {
+            "" => Silent::None,
+            "i2c_silent" => Silent::WholeBus,
+            "imu_silent" => Silent::Device(Lsm6dsox::ADDR),
+            "baro_silent" => Silent::Device(Ms5611::ADDR),
+            "mag_silent" => Silent::Device(Lis3mdl::ADDR),
+            "imu_reset" => {
+                imu_resets += 1;
+                Silent::None
+            }
+            other => return Err(format!("unknown fault {}", other)),
+        };
         let num = |i: usize| f[i].parse::<f64>().map_err(|e| format!("{}: {}", line, e));
         out.push(Sample {
             time_us: f[t].parse().map_err(|e| format!("{}: {}", line, e))?,
@@ -141,6 +158,7 @@ pub fn parse_sensors(text: &str) -> Result<Vec<Sample>, String> {
             gps_east_m: ge.map(num).transpose()?.unwrap_or(0.0),
             gps_north_m: gn.map(num).transpose()?.unwrap_or(0.0),
             gps_alt_asl_m: ga.map(num).transpose()?.unwrap_or(0.0),
+            faults: Faults { silent, imu_resets },
         });
     }
     Ok(out)

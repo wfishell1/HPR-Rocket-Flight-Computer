@@ -1,0 +1,3 @@
+[toolchain]
+channel = "nightly-2026-09-24"
+targets = ["thumbv7em-none-eabi", "thumbv8m.main-none-eabi"]

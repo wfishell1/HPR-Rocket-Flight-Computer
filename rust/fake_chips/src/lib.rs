@@ -61,6 +61,35 @@ pub struct Physics {
     pub alt_asl_m: f64,
     /// satellites in view; 0 = no fix
     pub gps_sats: u8,
+    /// what is broken on the board
+    pub faults: Faults,
+}
+
+/// Hardware faults in force at this instant (the flight CSV's `fault` column).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Faults {
+    pub silent: Silent,
+    /// times the IMU has lost its settings so far; it forgets them each time this changes
+    pub imu_resets: u32,
+}
+
+/// Which I2C devices don't answer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Silent {
+    #[default]
+    None,
+    Device(u8),
+    WholeBus,
+}
+
+impl Faults {
+    pub fn silences(&self, addr: u8) -> bool {
+        match self.silent {
+            Silent::None => false,
+            Silent::Device(a) => a == addr,
+            Silent::WholeBus => true,
+        }
+    }
 }
 
 impl Default for Physics {
@@ -77,6 +106,7 @@ impl Default for Physics {
             lon_deg: -80.6,
             alt_asl_m: 0.0,
             gps_sats: 9,
+            faults: Faults::default(),
         }
     }
 }
@@ -150,11 +180,11 @@ impl<C> i2c::ErrorType for FakeI2c<C> {
 
 impl<C: I2cChip> I2c for FakeI2c<C> {
     fn transaction(&mut self, address: u8, operations: &mut [Operation<'_>]) -> Result<(), BusError> {
-        if address != self.addr {
+        let p = *self.world.borrow();
+        if address != self.addr || p.faults.silences(address) {
             return Err(BusError::Nack);
         }
         self.transactions += 1;
-        let p = *self.world.borrow();
         for op in operations {
             match op {
                 Operation::Write(data) => self.chip.write(data, &p),

@@ -8,6 +8,8 @@ use crate::{I2cChip, Physics, STANDARD_G};
 
 pub struct Lsm6dsox {
     r: Registers,
+    /// `Faults::imu_resets` already applied
+    resets: u32,
 }
 
 impl Lsm6dsox {
@@ -23,7 +25,14 @@ impl Lsm6dsox {
         let mut r = Registers::new();
         r.regs[Self::WHO_AM_I as usize] = 0x6C;
         r.regs[Self::CTRL3_C as usize] = 0x04; // reset value: IF_INC set
-        Lsm6dsox { r }
+        Lsm6dsox { r, resets: 0 }
+    }
+
+    /// A voltage dip puts every register back to its power-on value: both sensors off.
+    fn apply_reset(&mut self, p: &Physics) {
+        if self.resets != p.faults.imu_resets {
+            *self = Lsm6dsox { resets: p.faults.imu_resets, ..Self::new() };
+        }
     }
 
     /// g per count for the accelerometer full scale in CTRL1_XL (None while powered down)
@@ -76,7 +85,8 @@ impl Default for Lsm6dsox {
 }
 
 impl I2cChip for Lsm6dsox {
-    fn write(&mut self, data: &[u8], _p: &Physics) {
+    fn write(&mut self, data: &[u8], p: &Physics) {
+        self.apply_reset(p);
         self.r.write(data, false);
         self.r.auto_inc = self.r.regs[Self::CTRL3_C as usize] & 0x04 != 0;
     }

@@ -85,6 +85,7 @@ pub fn physics_for(s: &Sample, now_us: u32, att: Attitude) -> Physics {
         lon_deg: lon,
         alt_asl_m: s.gps_alt_asl_m,
         gps_sats: 9,
+        faults: s.faults,
     }
 }
 
